@@ -1,81 +1,112 @@
 import streamlit as st
 
 
+
 def style_background_home():
+
     st.markdown("""
         <style>
-            .stApp{
-                background: #5865F2 !important;
-            }
-        </style>
-        """, unsafe_allow_html=True)
 
+                .stApp {
+                    background: #5865F2 !important;
+                }
+
+                .stApp div[data-testid="stColumn"]{
+                    background-color:#E0E3FF !important;
+                    padding:2.5rem !important;
+                    border-radius: 5rem !important;
+                    }
+        </style>  
+
+                """
+            ,unsafe_allow_html=True)
+    
 
 def style_background_dashboard():
+
     st.markdown("""
         <style>
-            .stApp{
-                background: #E0E3FF !important;
-            }
-        </style>
-        """, unsafe_allow_html=True)
 
+                .stApp {
+                    background: #E0E3FF !important;
+                }
+
+        </style>  
+
+                """
+            ,unsafe_allow_html=True)
+    
+
+    
 
 def style_base_layout():
+# asdasd
     st.markdown("""
         <style>
-            @import url('https://fonts.googleapis.com/css2?family=Climate+Crisis:YEAR@1979&family=Outfit:wght@100..900&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Climate+Crisis:YEAR@1979&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap');
 
-            /* Hide Top Bar of Streamlit */
-            header, [data-testid="stHeader"], .stAppHeader, #MainMenu, footer {
-                display: none !important;
-                visibility: hidden !important;
-            }  
-
+                
+         /* Hide Top Bar of streamlit */
+                
+            #MainMenu, footer, header {
+                visibility: hidden;
+            }
+                
             .block-container {
-                padding-top: 1rem !important;
-            }  
+                padding-top:1.5rem !important;    
+            }
 
             h1 {
-                font-family: 'Climate Crisis', cursive, sans-serif !important;
+                font-family: 'Climate Crisis', sans-serif !important;
                 font-size: 3.5rem !important;
-                line-height: 1.1 !important;
-                margin-bottom: 0rem !important;
+                line-height:1.1 1important;
+                margin-bottom:0rem !important;
             }
+                
 
             h2 {
-                font-family: 'Climate Crisis', cursive, sans-serif !important;
+                font-family: 'Climate Crisis', sans-serif !important;
                 font-size: 2rem !important;
-                line-height: 0.9rem !important;
-                margin-bottom: 0rem !important;
+                line-height:0.9 !important;
+                margin-bottom:0rem !important;
             }
-
+                
             h3, h4, p {
-                font-family: 'Outfit', sans-serif !important;
+                font-family: 'Outfit', sans-serif;    
             }
+                
 
-            /* Base button styling - Vibrant Pink baseline */
-            button, [data-testid="stButton"] > button {
-                border-radius: 50px !important;
-                background: #EB459E !important;
+            button{
+                border-radius: 1.5rem !important;
+                background-color: #5865F2 !important;
+                color: white !important;
+                padding: 10px 20px !important;
                 border: none !important;
-                color: #ffffff !important;
-                font-family: 'Outfit', sans-serif !important;
-                font-weight: 700 !important;
-                padding: 10px 24px !important;
-                transition: all 0.2s ease !important;
-                cursor: pointer !important;
-                box-shadow: 0 4px 14px rgba(235, 69, 158, 0.35) !important;
-            }
+                transition: transform 0.25s ease-in-out !important;
+                }
 
-            button:hover, [data-testid="stButton"] > button:hover {
-                background: #d9388c !important;
-                transform: translateY(-2px) !important;
-                box-shadow: 0 6px 20px rgba(235, 69, 158, 0.45) !important;
-            }
+            button[kind="secondary"]{
+                border-radius: 1.5rem !important;
+                background-color: #EB459E !important;
+                color: white !important;
+                padding: 10px 20px !important;
+                border: none !important;
+                transition: transform 0.25s ease-in-out !important;
+                }
 
-            button:active, [data-testid="stButton"] > button:active {
-                transform: scale(0.96) !important;
-            }
-        </style>
-        """, unsafe_allow_html=True)
+            button[kind="tertiary"]{
+                border-radius: 1.5rem !important;
+                background-color: black !important;
+                color: white !important;
+                padding: 10px 20px !important;
+                border: none !important;
+                transition: transform 0.25s ease-in-out !important;
+                }
+
+            button:hover{
+                transform :scale(1.05)}
+        </style>  
+
+                """
+            ,unsafe_allow_html=True)

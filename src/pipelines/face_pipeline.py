@@ -1,75 +1,106 @@
-import json
+
+
+import dlib
+import numpy as np
+import face_recognition_models
+from sklearn.svm import SVC
 import streamlit as st
 
 from src.database.db import get_all_students
 
+
 @st.cache_resource
 def load_dlib_models():
-    """Load dlib detection, landmark prediction, and face recognition models."""
-    import dlib
-    import face_recognition_models
-    detector = dlib.get_frontal_face_detector()
-    sp = dlib.shape_predictor(face_recognition_models.pose_predictor_model_location())
-    facerec = dlib.face_recognition_model_v1(face_recognition_models.face_recognition_model_location())
+    detector = dlib.get_frontal_face_detector() 
+
+
+    sp = dlib.shape_predictor(
+        face_recognition_models.pose_predictor_model_location()
+    )
+
+    facerec = dlib.face_recognition_model_v1(
+        face_recognition_models.face_recognition_model_location()
+    )
+
     return detector, sp, facerec
 
-
 def get_face_embeddings(image_np):
-    """Compute face embeddings (128-dimensional vector) using dlib."""
-    import numpy as np
     detector, sp, facerec = load_dlib_models()
     faces = detector(image_np, 1)
-  
-    encodings = []
+
+    encodings= []
+
     for face in faces:
         shape = sp(image_np, face)
-        face_descriptor = facerec.compute_face_descriptor(image_np, shape, 1)
+        face_descriptor = facerec.compute_face_descriptor(image_np, shape, 1) #128 embedding
+
         encodings.append(np.array(face_descriptor))
-        
-    return encodings 
+    return encodings
+
+@st.cache_resource
+def get_trained_model():
+    X = []
+    y = []
 
 
-def recognize_face(image_np):
-    """Recognize student from a face image using cosine similarity.
-    
-    Returns the student_id if recognized, else None.
-    """
-    import numpy as np
-    from scipy.spatial.distance import cosine
-    encodings = get_face_embeddings(image_np)
-    if not encodings:
-        return None
-
-    face_encoding = encodings[0]
     student_db = get_all_students()
 
     if not student_db:
         return None
-
-    best_match_id = None
-    best_distance = float('inf')
-
+    
     for student in student_db:
-        emb_data = student.get("face_embedding")
-        if not emb_data:
-            continue
+        embedding = student.get('face_embedding')
+        if embedding:
+            X.append(np.array(embedding))
+            y.append(student.get('student_id'))
 
-        if isinstance(emb_data, str):
-            try:
-                stored_emb = json.loads(emb_data)
-            except Exception:
-                continue
+    if len(X) ==0:
+        return 0
+    
+    clf = SVC(kernel='linear', probability=True, class_weight='balanced')
+
+    try:
+        clf.fit(X, y)
+    except ValueError:
+        pass
+
+    return {'clf': clf, 'X':X, "y":y}
+
+
+def train_classifier():
+    st.cache_resource.clear()
+    model_data = get_trained_model()
+    return bool(model_data)
+
+def predict_attendance(class_image_np):
+    encodings = get_face_embeddings(class_image_np)
+
+    detected_student = {}
+
+
+    model_data = get_trained_model()
+
+    if not model_data:
+        return detected_student, [], len(encodings)
+    
+    clf = model_data['clf']
+    X_train = model_data['X']
+    y_train = model_data['y']
+
+    all_students = sorted(list(set(y_train)))
+
+    for encoding in encodings:
+        if len(all_students)>= 2:
+            predicted_id= int(clf.predict([encoding])[0])
         else:
-            stored_emb = emb_data
+            predicted_id = int(all_students[0])
 
-        stored_emb = np.array(stored_emb)
-        distance = cosine(face_encoding, stored_emb)
+        student_embedding = X_train[y_train.index(predicted_id)]
 
-        if distance < best_distance:
-            best_distance = distance
-            best_match_id = student.get("student_id")
+        best_match_score = np.linalg.norm(student_embedding - encoding)
 
-    if best_distance < 0.10 and best_match_id is not None:
-        return best_match_id
+        resemblance_threshold = 0.6
 
-    return None
+        if best_match_score <= resemblance_threshold:
+            detected_student[predicted_id] = True
+    return detected_student, all_students, len(encodings)
