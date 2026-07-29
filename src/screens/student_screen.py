@@ -1,13 +1,12 @@
 import streamlit as st
-import numpy as np
 import json
 import tempfile
 import os
-from PIL import Image
 
 from src.ui.base_layout import style_base_layout, style_background_dashboard
 from src.database.db import (
-    create_student, get_student_by_id, mark_attendance, get_all_students
+    create_student, get_student_by_id, mark_attendance, get_all_students,
+    enroll_student_in_subject
 )
 from src.pipelines.face_pipeline import get_face_embeddings, recognize_face
 from src.pipelines.voice_pipeline import get_voice_embedding, recognize_voice
@@ -411,7 +410,8 @@ def _student_camera():
         camera_image = st.camera_input("Position your face in the center", label_visibility="collapsed", key="stu_camera")
 
         if camera_image is not None:
-            # Convert to numpy array for face pipeline
+            from PIL import Image
+            import numpy as np
             img = Image.open(camera_image)
             image_np = np.array(img)
 
@@ -424,38 +424,40 @@ def _student_camera():
 
             with st.spinner("Analyzing facial features..."):
                 try:
-                    # First, extract embeddings from the captured photo
                     embeddings = get_face_embeddings(image_np)
 
                     if not embeddings:
                         st.error("No face detected in the photo. Please try again with better lighting.")
                         return
 
-                    # Store the embedding for potential registration
                     st.session_state['captured_face_embedding'] = embeddings[0].tolist()
 
-                    # Try to recognize the face
                     student_id = recognize_face(image_np)
 
                     if student_id:
-                        # Face recognized — mark attendance and go to dashboard
                         student = get_student_by_id(student_id)
                         if student:
-                            mark_attendance(student_id, method="face")
+                            join_subject = st.session_state.get('join_subject_id')
+                            if join_subject:
+                                enroll_student_in_subject(join_subject, student_id)
+                                mark_attendance(student_id, join_subject)
+                                st.session_state['join_subject_id'] = None
+                                st.session_state['student_toast'] = f"Joined class & attendance marked! Welcome, {student.get('name', 'Student')}! ✅"
+                            else:
+                                mark_attendance(student_id)
+                                st.session_state['student_toast'] = f"Attendance marked! Welcome, {student.get('name', 'Student')}! ✅"
                             st.session_state['student_data'] = student
                             st.session_state['student_state'] = 'dashboard'
-                            st.session_state['student_toast'] = f"Attendance marked! Welcome, {student.get('name', 'Student')}! ✅"
-                            st.rerun()
                         else:
                             st.session_state['student_state'] = 'not_recognized'
-                            st.rerun()
                     else:
-                        # ❌ Face not recognized — show not recognized screen
                         st.session_state['student_state'] = 'not_recognized'
-                        st.rerun()
 
                 except Exception as e:
                     st.error(f"Something went wrong during face scan: {str(e)}")
+
+            if st.session_state['student_state'] in ('dashboard', 'not_recognized'):
+                st.rerun()
 
     _render_footer()
 
@@ -586,6 +588,7 @@ def _student_register():
             elif not face_emb:
                 st.error("⚠️ No face data captured. Go back and take a photo first.")
             else:
+                reg_success = False
                 with st.spinner("Creating your profile..."):
                     try:
                         face_json = json.dumps(face_emb)
@@ -600,16 +603,25 @@ def _student_register():
 
                         if result:
                             student = result[0] if isinstance(result, list) else result
+                            join_subject = st.session_state.get('join_subject_id')
+                            if join_subject:
+                                enroll_student_in_subject(join_subject, student.get('student_id'))
+                                mark_attendance(student.get('student_id'), join_subject)
+                                st.session_state['join_subject_id'] = None
+                                st.session_state['student_toast'] = f"Account created & joined class! Welcome, {student_name.strip()}! 🎉"
+                            else:
+                                st.session_state['student_toast'] = f"Account created! Welcome, {student_name.strip()}! 🎉"
                             st.session_state['student_data'] = student
                             st.session_state['student_state'] = 'dashboard'
-                            st.session_state['student_toast'] = f"Account created! Welcome, {student_name.strip()}! 🎉"
                             st.session_state['captured_face_embedding'] = None
                             st.session_state['captured_voice_embedding'] = None
-                            st.rerun()
+                            reg_success = True
                         else:
                             st.error("❌ Registration failed. Please try again.")
                     except Exception as e:
                         st.error(f"❌ Something went wrong: {str(e)}")
+                if reg_success:
+                    st.rerun()
         st.markdown('</div>', unsafe_allow_html=True)
 
         # Back to camera button

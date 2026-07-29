@@ -4,24 +4,21 @@ import streamlit as st
 def style_background_home():
     st.markdown("""
         <style>
-           
             .stApp{
                 background: #5865F2 !important;
             }
         </style>
-        """,unsafe_allow_html=True)
-
+        """, unsafe_allow_html=True)
 
 
 def style_background_dashboard():
     st.markdown("""
         <style>
-           
             .stApp{
                 background: #E0E3FF !important;
             }
         </style>
-        """,unsafe_allow_html=True)
+        """, unsafe_allow_html=True)
 
 
 def style_base_layout():
@@ -53,43 +50,32 @@ def style_base_layout():
                 margin-bottom: 0rem !important;
             }
 
-            h3, h4, p{
+            h3, h4, p {
                 font-family: 'Outfit', sans-serif !important;
             }
 
-             button{
-                border-radius: 1.5rem !important;
-                background: #5865F2 !important;
-                border: none !important;
-                color:white !important;
-                padding: 10px 20px !important;
-                transition: transform 0.25s ease-in-out !important;
-                cursor: pointer !important;
-            }
-
-            button[kind="secondary"]{
-                border-radius: 1.5rem !important;
+            /* Base button styling - Vibrant Pink baseline */
+            button, [data-testid="stButton"] > button {
+                border-radius: 50px !important;
                 background: #EB459E !important;
                 border: none !important;
-                color:white !important;
-                padding: 10px 20px !important;
-                transition: transform 0.25s ease-in-out !important;
+                color: #ffffff !important;
+                font-family: 'Outfit', sans-serif !important;
+                font-weight: 700 !important;
+                padding: 10px 24px !important;
+                transition: all 0.2s ease !important;
                 cursor: pointer !important;
+                box-shadow: 0 4px 14px rgba(235, 69, 158, 0.35) !important;
             }
 
-             button[kind="tertiary"]{
-                border-radius: 1.5rem !important;
-                background: black !important;
-                border: none !important;
-                color:white !important;
-                padding: 10px 20px !important;
-                transition: transform 0.25s ease-in-out !important;
-                cursor: pointer !important;
+            button:hover, [data-testid="stButton"] > button:hover {
+                background: #d9388c !important;
+                transform: translateY(-2px) !important;
+                box-shadow: 0 6px 20px rgba(235, 69, 158, 0.45) !important;
             }
 
-            button:hover{
-                transform: scale(1.05) !important;
+            button:active, [data-testid="stButton"] > button:active {
+                transform: scale(0.96) !important;
             }
         </style>
         """, unsafe_allow_html=True)
-
